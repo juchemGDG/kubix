@@ -1,6 +1,6 @@
 # Eigene Aufgaben erstellen
 
-Diese Anleitung zeigt zwei Wege:
+Diese Anleitung zeigt drei Wege:
 
 1. **Eine Aufgabe in die Aufgabensammlung aufnehmen.** Sie erscheint dann bei
    `aufgabe(nr)`, in `python -m kubix liste` und in Koalino unter
@@ -8,6 +8,9 @@ Diese Anleitung zeigt zwei Wege:
    Dafür ändert man den Quelltext von kubix (Datei `kubix/aufgaben.py`).
 2. **Eine Übung für die eigene Klasse ohne Änderung an kubix** – eine einzelne
    Python-Datei, die die Welt aufbaut und das Ergebnis selbst prüft.
+3. **Eine Aufgabendatei (`*.kubix.json`)** – am bequemsten mit dem
+   Aufgaben-Builder in Koalino (*Python → kubix-Aufgabe erstellen*). Ohne
+   Änderung an kubix, aber mit `pruefe()`, Tipps, `verlangt` und Arbeitsblatt.
 
 ---
 
@@ -206,6 +209,70 @@ Vorteile: keine Änderung an kubix, sofort einsetzbar.
 Nachteile: keine Liste in Koalino, kein Arbeitsblatt-Export, keine Prüfung auf
 Schleife/Bedingung/Funktion. Wenn sich eine solche Übung bewährt, lässt sie sich
 später nach Weg 1 in die Sammlung übernehmen.
+
+---
+
+## Weg 3: Aufgabendatei (`*.kubix.json`)
+
+Eine Aufgabendatei enthält Welt, Startfeld, Ziel und die Texte fürs
+Arbeitsblatt. Das Schülerprogramm lädt sie mit ihrem Namen; die Datei liegt im
+selben Ordner wie das Programm:
+
+```python
+from kubix import aufgabe, pruefe
+
+figur = aufgabe("floss.kubix.json")
+
+# Dein Programm:
+
+pruefe()
+```
+
+Am einfachsten entsteht die Datei mit dem Aufgaben-Builder in Koalino. Von Hand
+sieht sie so aus:
+
+```json
+{
+  "format": "kubix-aufgabe", "version": 1,
+  "titel": "Das Floß", "konzept": "Schleife mit Schieben",
+  "text": "Auftrag in **Markdown** …",
+  "loesung": "figur.gehe()\nfor i in range(2):\n    figur.schiebe()\n    figur.gehe()\nfigur.gehe(3)\n",
+  "tipps": ["Holz schwimmt."],
+  "verlangt": ["schleife"],
+  "welt": {"breite": 8, "tiefe": 3, "max_hoehe": 6,
+           "spalten": [[["gras"], ["gras"], ["gras"]], "… eine Liste pro x …"]},
+  "figur": {"x": 0, "y": 1, "richtung": "osten"},
+  "ziele": [{"art": "steht_auf", "x": 6, "y": 1}]
+}
+```
+
+`spalten[x][y]` ist der Turm auf Feld (x|y), von unten nach oben; der erste
+Eintrag ist der Boden (`["wasser"]` = Wasserfeld, `["gold"]` = goldenes Feld,
+`["gras", "holz"]` = Gras mit einem Holzblock darauf).
+
+Ziele (alle müssen erfüllt sein; der Hinweis des ersten nicht erfüllten Ziels
+wird angezeigt):
+
+| `art` | weitere Felder | erfüllt, wenn … |
+|---|---|---|
+| `steht_auf` | `x`, `y` | Kubi am Ende auf dem Feld steht |
+| `material` | `x`, `y`, `material` | der oberste Block des Feldes aus dem Material ist |
+| `bloecke` | `x`, `y`, `anzahl` | auf dem Feld so viele Blöcke liegen (ohne Boden) |
+| `sagt` | `text` | Kubi zuletzt diesen Text gesagt hat |
+| `blickrichtung` | `richtung` | Kubi am Ende in diese Richtung schaut |
+
+Jedes Ziel kann mit `"meldung": "…"` einen eigenen Hinweis bekommen.
+
+Kommandozeile (auch für Koalino):
+
+```
+python -m kubix teste floss.kubix.json            # Musterlösung ausprobieren
+python -m kubix bild floss.kubix.json welt.png    # Bild der Startwelt
+python -m kubix export floss.kubix.json ./klasse  # Vorlage, Arbeitsblatt, Datei kopieren
+```
+
+`teste` meldet ein Problem, wenn die Musterlösung abbricht oder die Aufgabe nicht
+löst, oder wenn das Ziel schon zu Beginn erfüllt ist.
 
 ---
 

@@ -60,7 +60,9 @@ Bildschirmfotos oder automatische Prüfung von Schüleraufgaben).
 ## Eigene Aufgaben
 
 Wie man neue Aufgaben für `aufgabe(nr)` / `pruefe()` schreibt, steht in
-[docs/eigene_aufgaben.md](docs/eigene_aufgaben.md).
+[docs/eigene_aufgaben.md](docs/eigene_aufgaben.md). Ohne Programmieren geht es mit
+Aufgabendateien (`aufgabe("meine.kubix.json")`), die der Aufgaben-Builder in
+Koalino erzeugt.
 
 ## Installation in Koalino und Thonny
 
