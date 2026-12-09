@@ -24,7 +24,7 @@ Kurz: kubix wird direkt von GitHub installiert (es ist nicht auf PyPI):
 pip install --upgrade https://github.com/juchemGDG/kubix/archive/refs/heads/main.zip
 ```
 
-## Befehle (Stand 0.3)
+## Befehle (Stand 0.4)
 
 | Befehl | Wirkung |
 |---|---|
