@@ -44,15 +44,33 @@ class Aufgabe:
     ziel: Callable[[Figur], Optional[str]]  # None = gelöst, sonst Hinweis
     verlangt: tuple = ()
     tipps: tuple = ()
+    datei: Optional[str] = None            # bei eigenen Aufgaben: Name der .kubix.json-Datei
 
     @property
     def dateiname(self):
+        if self.datei:
+            return f"Aufgabe_{self.schluessel}"
         return f"Aufgabe_{self.nr:02d}_{self.schluessel}"
+
+    @property
+    def aufruf(self):
+        """So startet das Schülerprogramm die Aufgabe: ``aufgabe(3)`` oder ``aufgabe("x.kubix.json")``."""
+        if self.datei:
+            return f"aufgabe({json.dumps(self.datei, ensure_ascii=False)})"
+        return f"aufgabe({self.nr})"
+
+    @property
+    def name(self):
+        return f"„{self.titel}“" if self.datei else f"Aufgabe {self.nr}"
+
+    @property
+    def ueberschrift(self):
+        return self.titel if self.datei else f"Aufgabe {self.nr}: {self.titel}"
 
     def vorlage(self):
         return (
             "from kubix import aufgabe, pruefe\n\n"
-            f"figur = aufgabe({self.nr})\n\n"
+            f"figur = {self.aufruf}\n\n"
             "# Dein Programm:\n\n\n"
             "pruefe()\n"
         )
@@ -286,15 +304,37 @@ def bewerte(aufgabe, figur, quelltext=None):
 _aktuell = {"aufgabe": None, "figur": None}
 
 
-def aufgabe(nr):
-    """Baut die Welt für Aufgabe ``nr`` auf, zeigt den Auftrag und gibt Kubi zurück."""
-    if nr not in _NACH_NR:
+def _laden(nr, aufrufer):
+    """Aufgabe aus der Sammlung (Nummer) oder aus einer Aufgabendatei (Text)."""
+    if isinstance(nr, str):
+        from . import datei
+        pfad = nr
+        if not os.path.isabs(pfad) and aufrufer and os.path.isfile(aufrufer):
+            # neben dem Schülerprogramm suchen – egal, in welchem Ordner es gestartet wird
+            neben = os.path.join(os.path.dirname(os.path.abspath(aufrufer)), pfad)
+            if os.path.exists(neben) or not os.path.exists(pfad):
+                pfad = neben
+        return datei.lade(pfad)
+    if isinstance(nr, bool) or nr not in _NACH_NR:
         raise KubixFehler(f"Die Aufgabe {nr} gibt es nicht. Es gibt die Aufgaben 1 bis {len(AUFGABEN)}.")
-    a = _NACH_NR[nr]
+    return _NACH_NR[nr]
+
+
+def aufgabe(nr):
+    """Baut die Welt für Aufgabe ``nr`` auf, zeigt den Auftrag und gibt Kubi zurück.
+
+    ``nr`` ist die Nummer einer Aufgabe der Sammlung oder der Name einer
+    Aufgabendatei (``"meine_aufgabe.kubix.json"``) neben dem Programm.
+    """
+    try:
+        aufrufer = sys._getframe(1).f_code.co_filename
+    except ValueError:
+        aufrufer = None
+    a = _laden(nr, aufrufer)
     figur = a.aufbau()
-    figur.welt.titel = f"kubix – Aufgabe {a.nr}: {a.titel}"
+    figur.welt.titel = f"kubix – {a.ueberschrift}"
     _aktuell["aufgabe"], _aktuell["figur"] = a, figur
-    print(f"Aufgabe {a.nr}: {a.titel}  ({a.konzept})")
+    print(f"{a.ueberschrift}  ({a.konzept})" if a.konzept else a.ueberschrift)
     return figur
 
 
@@ -313,7 +353,7 @@ def pruefe():
         pass
     hinweis = bewerte(a, figur, quelltext)
     if hinweis is None:
-        print(f"✓ Aufgabe {a.nr} geschafft!")
+        print(f"✓ {a.name} geschafft!")
         figur.sage("Geschafft!", 2)
         return True
     print(f"✗ Noch nicht ganz: {hinweis}")
@@ -328,29 +368,26 @@ def pruefe():
 
 def arbeitsblatt(a, mit_loesung=False):
     """Markdown-Arbeitsblatt zu einer Aufgabe (Obsidian-Callouts wie in Koalino)."""
-    teile = [f"# Aufgabe {a.nr}: {a.titel}", "", f"*Baustein: {a.konzept}*", "", a.text, "",
-             "## Dein Programm", "", "Starte mit dieser Vorlage:", "",
-             "```python", a.vorlage().rstrip("\n"), "```", ""]
+    teile = [f"# {a.ueberschrift}", ""]
+    if a.konzept:
+        teile += [f"*Baustein: {a.konzept}*", ""]
+    teile += [a.text, "",
+              "## Dein Programm", "", "Starte mit dieser Vorlage:", "",
+              "```python", a.vorlage().rstrip("\n"), "```", ""]
+    if a.datei:
+        teile += [f"Die Datei `{a.datei}` muss im selben Ordner liegen wie dein Programm.", ""]
     for t in a.tipps:
         teile += [f"> [!tip] Tipp", f"> {t}", ""]
     teile += ["Wenn du fertig bist, prüft `pruefe()` dein Ergebnis.", ""]
-    if mit_loesung:
+    if mit_loesung and a.loesung.strip():
         teile += ["> [!loesung]- Lösung (Lehrkräfte)", "> ```python", "> from kubix import aufgabe, pruefe",
-                  f"> figur = aufgabe({a.nr})", ">"]
+                  f"> figur = {a.aufruf}", ">"]
         teile += [f"> {z}" if z else ">" for z in a.loesung.rstrip("\n").splitlines()]
         teile += ["> ", "> pruefe()", "> ```", ""]
     return "\n".join(teile)
 
 
-def exportiere(nr, ordner, mit_loesung=False):
-    """Schreibt Vorlage (.py) und Arbeitsblatt (.md) in ``ordner``; gibt beide Pfade zurück.
-
-    Eine vorhandene Programmdatei wird nie überschrieben (Schülerarbeit!), das
-    Arbeitsblatt schon.
-    """
-    if nr not in _NACH_NR:
-        raise KubixFehler(f"Die Aufgabe {nr} gibt es nicht.")
-    a = _NACH_NR[nr]
+def _schreibe(a, ordner, mit_loesung):
     os.makedirs(ordner, exist_ok=True)
     py = os.path.join(ordner, a.dateiname + ".py")
     md = os.path.join(ordner, a.dateiname + ".md")
@@ -362,23 +399,110 @@ def exportiere(nr, ordner, mit_loesung=False):
     return py, md
 
 
+def exportiere(nr, ordner, mit_loesung=False):
+    """Schreibt Vorlage (.py) und Arbeitsblatt (.md) in ``ordner``; gibt beide Pfade zurück.
+
+    Eine vorhandene Programmdatei wird nie überschrieben (Schülerarbeit!), das
+    Arbeitsblatt schon.
+    """
+    if nr not in _NACH_NR:
+        raise KubixFehler(f"Die Aufgabe {nr} gibt es nicht.")
+    return _schreibe(_NACH_NR[nr], ordner, mit_loesung)
+
+
+def exportiere_datei(pfad, ordner, mit_loesung=False):
+    """Wie ``exportiere``, aber für eine Aufgabendatei. Die Datei wird mit in ``ordner``
+    kopiert (falls sie nicht schon dort liegt), damit das Schülerprogramm sie findet.
+    Gibt (py, md, json) zurück."""
+    import shutil
+    from . import datei
+    a = datei.lade(pfad)
+    os.makedirs(ordner, exist_ok=True)
+    ziel = os.path.join(ordner, os.path.basename(pfad))
+    if not (os.path.exists(ziel) and os.path.samefile(pfad, ziel)):
+        shutil.copyfile(pfad, ziel)
+    py, md = _schreibe(a, ordner, mit_loesung)
+    return py, md, ziel
+
+
+def teste_datei(pfad):
+    """Probiert eine Aufgabendatei ohne Fenster aus. Gibt eine Liste von Problemen zurück
+    (leer = alles in Ordnung): Die Musterlösung muss die Aufgabe lösen, und zu Beginn
+    darf das Ziel noch nicht erfüllt sein."""
+    from . import datei
+    a = datei.lade(pfad)
+    probleme = []
+    if a.ziel(a.aufbau()) is None:
+        probleme.append("Das Ziel ist schon zu Beginn erfüllt – ein leeres Programm würde die Aufgabe lösen.")
+    if not a.loesung.strip():
+        probleme.append("Es gibt noch keine Musterlösung zum Testen.")
+        return probleme
+    figur = a.aufbau()
+    try:
+        exec(compile(a.loesung, "Musterlösung", "exec"), {"figur": figur})
+    except SyntaxError as e:
+        probleme.append(f"Die Musterlösung hat einen Fehler in Zeile {e.lineno}: {e.msg}")
+        return probleme
+    except KubixFehler as e:
+        probleme.append(f"Die Musterlösung bricht ab: {e}")
+        return probleme
+    except Exception as e:      # beliebiger Fehler im Lehrkraft-Code
+        probleme.append(f"Die Musterlösung bricht ab: {type(e).__name__}: {e}")
+        return probleme
+    hinweis = bewerte(a, figur, a.loesung)
+    if hinweis is not None:
+        probleme.append(f"Die Musterlösung löst die Aufgabe nicht: {hinweis}")
+    return probleme
+
+
+def bild_datei(pfad, png):
+    """Speichert ein Bild der Startwelt einer Aufgabendatei."""
+    from . import datei
+    datei.lade(pfad).aufbau().welt.screenshot(png)
+    return png
+
+
 def als_liste():
     return [{"nr": a.nr, "titel": a.titel, "konzept": a.konzept} for a in AUFGABEN]
 
 
 def _cli(argv):
-    """python -m kubix liste | export <nr> <ordner> [--loesung]"""
+    """python -m kubix liste
+    python -m kubix export <nr | datei.kubix.json> <ordner> [--loesung]
+    python -m kubix teste <datei.kubix.json>
+    python -m kubix bild <datei.kubix.json> <bild.png>
+
+    Jede Antwort ist eine Zeile JSON auf stdout. Fehler in Aufgabendateien
+    kommen als {"fehler": "…"} (Rückgabewert 1)."""
     if not argv or argv[0] == "liste":
         print(json.dumps(als_liste(), ensure_ascii=False))
         return 0
-    if argv[0] == "export" and len(argv) >= 3:
-        try:
-            nr = int(argv[1])
-        except ValueError:
-            print("Aufgabennummer muss eine Zahl sein.", file=sys.stderr)
-            return 2
-        py, md = exportiere(nr, argv[2], "--loesung" in argv[3:])
-        print(json.dumps({"py": py, "md": md}, ensure_ascii=False))
-        return 0
+    if argv[0] in ("teste", "bild"):
+        os.environ["KUBIX_FENSTER"] = "0"
+    try:
+        if argv[0] == "export" and len(argv) >= 3:
+            mit_loesung = "--loesung" in argv[3:]
+            if argv[1].endswith(".json"):
+                py, md, js = exportiere_datei(argv[1], argv[2], mit_loesung)
+                print(json.dumps({"py": py, "md": md, "json": js}, ensure_ascii=False))
+                return 0
+            try:
+                nr = int(argv[1])
+            except ValueError:
+                print("Aufgabennummer muss eine Zahl sein.", file=sys.stderr)
+                return 2
+            py, md = exportiere(nr, argv[2], mit_loesung)
+            print(json.dumps({"py": py, "md": md}, ensure_ascii=False))
+            return 0
+        if argv[0] == "teste" and len(argv) == 2:
+            probleme = teste_datei(argv[1])
+            print(json.dumps({"ok": not probleme, "probleme": probleme}, ensure_ascii=False))
+            return 0
+        if argv[0] == "bild" and len(argv) == 3:
+            print(json.dumps({"png": bild_datei(argv[1], argv[2])}, ensure_ascii=False))
+            return 0
+    except KubixFehler as e:
+        print(json.dumps({"fehler": str(e)}, ensure_ascii=False))
+        return 1
     print(_cli.__doc__, file=sys.stderr)
     return 2

@@ -24,7 +24,7 @@ Kurz: kubix wird direkt von GitHub installiert (es ist nicht auf PyPI):
 pip install --upgrade https://github.com/juchemGDG/kubix/archive/refs/heads/main.zip
 ```
 
-## Befehle (Stand 0.3)
+## Befehle (Stand 0.4)
 
 | Befehl | Wirkung |
 |---|---|
@@ -60,7 +60,9 @@ Bildschirmfotos oder automatische Prüfung von Schüleraufgaben).
 ## Eigene Aufgaben
 
 Wie man neue Aufgaben für `aufgabe(nr)` / `pruefe()` schreibt, steht in
-[docs/eigene_aufgaben.md](docs/eigene_aufgaben.md).
+[docs/eigene_aufgaben.md](docs/eigene_aufgaben.md). Ohne Programmieren geht es mit
+Aufgabendateien (`aufgabe("meine.kubix.json")`), die der Aufgaben-Builder in
+Koalino erzeugt.
 
 ## Installation in Koalino und Thonny
 
