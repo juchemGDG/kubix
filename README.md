@@ -24,7 +24,7 @@ Kurz: kubix wird direkt von GitHub installiert (es ist nicht auf PyPI):
 pip install --upgrade https://github.com/juchemGDG/kubix/archive/refs/heads/main.zip
 ```
 
-## Befehle (Stand 0.4)
+## Befehle (Stand 0.5)
 
 | Befehl | Wirkung |
 |---|---|
@@ -56,6 +56,15 @@ Fehlermeldungen sind in einfacher Sprache, Tippfehler bekommen einen Vorschlag
 
 `KUBIX_FENSTER=0` oder `Welt(fenster=False)` rechnet ohne Fenster (z. B. für
 Bildschirmfotos oder automatische Prüfung von Schüleraufgaben).
+
+## Eigene Oberfläche (z. B. im Browser)
+
+`kubix.beobachte(funktion)` schaltet das Fenster ab und meldet stattdessen jede
+sichtbare Änderung als Schlüsselbild an `funktion(welt, bild)` – mit Dauer des
+Übergangs, geänderten Feldern und Position/Blickrichtung/Sprechblase der Figuren
+(Einzelheiten im Docstring von `kubix.welt.beobachte`). pygame wird dann gar nicht
+geladen; so läuft kubix z. B. in Pyodide. Genutzt von der
+[Lernumgebung](https://github.com/juchemGDG/Lernumgebung_Beginner).
 
 ## Eigene Aufgaben
 

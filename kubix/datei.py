@@ -31,7 +31,7 @@ import re
 
 from .fehler import KubixFehler
 from .figur import RICHTUNGEN, Figur
-from .render import MATERIALIEN
+from .daten import MATERIALIEN
 from .welt import Welt
 
 FORMAT = "kubix-aufgabe"

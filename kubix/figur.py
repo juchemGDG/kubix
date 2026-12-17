@@ -2,7 +2,6 @@
 import math
 import time
 
-from . import render
 from .fehler import KubixFehler, vorschlag
 from .welt import Welt, standard_welt
 
