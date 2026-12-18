@@ -234,7 +234,7 @@ AUFGABEN = [
         "Auf dem Weg zum **goldenen Feld** stehen Mauern aus Stein. Kubi darf nicht "
         "wissen, wo sie stehen – das Programm soll **selbst entscheiden**:\n\n"
         "```python\nif figur.vorne_frei():\n    figur.gehe()\nelse:\n    figur.baue_ab()\n```\n\n"
-        "`vorne_frei()` ist `True`, wenn Kubi gehen kann. `baue_ab()` nimmt einen Block weg.\n\n"
+        "`vorne_frei()` ist `True`, falls Kubi gehen kann. `baue_ab()` nimmt einen Block weg.\n\n"
         "**Knobelaufgabe:** Manche Mauern sind höher als einen Block. "
         "Mit `while` kannst du so lange abbauen, bis der Weg frei ist.",
         "for i in range(8):\n    while not figur.vorne_frei():\n        figur.baue_ab()\n"
@@ -245,7 +245,7 @@ AUFGABEN = [
     Aufgabe(
         7, "stufen_zaehlen", "Stufen zählen", "Variable",
         "Wie viele Stufen hat die Treppe? Schau nicht nach – lass Kubi **zählen**.\n\n"
-        "Eine **Variable** merkt sich einen Wert:\n\n"
+        "In einer **Variable** legst du einen Wert ab:\n\n"
         "```python\nanzahl = 0\nanzahl = anzahl + 1\n```\n\n"
         "Kubi soll die Treppe hinaufsteigen, dabei jede Stufe mitzählen und oben die "
         "Anzahl mit `figur.sage(anzahl)` verkünden.\n\n"

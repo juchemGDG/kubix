@@ -69,7 +69,7 @@ class Figur:
         return None
 
     def vorne_frei(self):
-        """True, wenn die Figur einen Schritt nach vorne gehen kann."""
+        """True, falls die Figur einen Schritt nach vorne gehen kann."""
         return self._hindernis(*self._vorne()) is None
 
     def hoehe_hier(self):
