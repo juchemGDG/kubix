@@ -217,7 +217,7 @@ AUFGABEN = [
     ),
     Aufgabe(
         5, "treppe", "Die Treppe", "Schleife mit Zähler",
-        "Auf dem **goldenen Feld** ist eine Plattform, 5 Blöcke hoch. Kubi kann immer nur "
+        "Auf dem **goldenen Feld** ist eine Plattform, 4 Blöcke hoch. Kubi kann immer nur "
         "**eine Stufe** auf einmal steigen. Baue eine Treppe: "
         "Stufe 1 ist 1 Block hoch, Stufe 2 ist 2 Blöcke hoch, Stufe 3 ist 3 Blöcke hoch.\n\n"
         "Die Schleifenvariable zählt dir die Stufen:\n\n"
@@ -231,8 +231,8 @@ AUFGABEN = [
     ),
     Aufgabe(
         6, "hindernisse", "Hindernisse", "Bedingung (if / while)",
-        "Auf dem Weg zum **goldenen Feld** stehen Mauern aus Stein. Kubi darf nicht "
-        "wissen, wo sie stehen – das Programm soll **selbst entscheiden**:\n\n"
+        "Auf dem Weg zum **goldenen Feld** stehen Mauern aus Stein. Kubi weiß nicht, "
+        "wo sie stehen – das Programm soll **selbst entscheiden**:\n\n"
         "```python\nif figur.vorne_frei():\n    figur.gehe()\nelse:\n    figur.baue_ab()\n```\n\n"
         "`vorne_frei()` ist `True`, falls Kubi gehen kann. `baue_ab()` nimmt einen Block weg.\n\n"
         "**Knobelaufgabe:** Manche Mauern sind höher als einen Block. "
