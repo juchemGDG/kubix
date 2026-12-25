@@ -10,11 +10,11 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")   # kein pygame-Banner 
 from .fehler import KubixFehler
 from .aufgaben import aufgabe, pruefe
 from .figur import Figur
-from .render import MATERIALIEN
-from .welt import Welt, standard_welt
+from .daten import MATERIALIEN
+from .welt import Welt, beobachte, standard_welt
 
-__version__ = "0.4.0"
-__all__ = ["Welt", "Figur", "KubixFehler", "MATERIALIEN", "pause", "fertig", "aufgabe", "pruefe"]
+__version__ = "0.5.0"
+__all__ = ["Welt", "Figur", "KubixFehler", "MATERIALIEN", "pause", "fertig", "aufgabe", "pruefe", "beobachte"]
 
 
 def pause(sekunden=1):
